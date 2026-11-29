@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import VideoScanModal from '../components/VideoScanModal';
 import { useAuth } from '../context/AuthContext';
-import { Plus, Sprout, AlertCircle, Calendar, ArrowRight, Loader2, Sparkles, History } from 'lucide-react';
+import { resolveVideoDetectionEnabled } from '../utils/videoFrame';
+import { Plus, Sprout, AlertCircle, Calendar, ArrowRight, Loader2, Sparkles, History, Trash2 } from 'lucide-react';
 
 interface PastSessionItem {
   date: string;
@@ -28,7 +30,11 @@ export default function PlantScan() {
 
   const [sessions, setSessions] = useState<UserSession[]>([]);
   const [loadingSessions, setLoadingSessions] = useState(true);
+  const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [videoDetectionEnabled, setVideoDetectionEnabled] = useState<boolean>(() =>
+    resolveVideoDetectionEnabled(import.meta.env.VIDEO_DETECTION)
+  );
 
   // Form State
   const [plantName, setPlantName] = useState('');
@@ -57,6 +63,24 @@ export default function PlantScan() {
       setLoadingSessions(false);
     }
   };
+
+  useEffect(() => {
+    const fetchVisionConfig = async () => {
+      try {
+        const res = await fetch(`${backendUrl}/api/live/config`);
+        if (res.ok) {
+          const configData = await res.json();
+          setVideoDetectionEnabled(
+            resolveVideoDetectionEnabled(import.meta.env.VIDEO_DETECTION, configData)
+          );
+        }
+      } catch {
+        // Fallback to frontend env configuration
+      }
+    };
+
+    fetchVisionConfig();
+  }, [backendUrl]);
 
   useEffect(() => {
     if (!authLoading) {
@@ -133,6 +157,32 @@ export default function PlantScan() {
   // Handle clicking an existing session
   const handleSelectSession = (sessionId: string) => {
     navigate(`/agent?sessionId=${sessionId}`);
+  };
+
+  // Handle deleting an existing session
+  const handleDeleteSession = async (e: React.MouseEvent, sessionId: string) => {
+    e.stopPropagation();
+    if (!userId || deletingSessionId) return;
+
+    try {
+      setDeletingSessionId(sessionId);
+      const res = await fetch(`${backendUrl}/api/sessions`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, sessionId }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Failed to delete session');
+      }
+
+      setSessions((prev) => prev.filter((s) => s.sessionId !== sessionId));
+    } catch (err) {
+      console.error('Failed to delete session:', err);
+    } finally {
+      setDeletingSessionId(null);
+    }
   };
 
   return (
@@ -251,9 +301,24 @@ export default function PlantScan() {
                       <Calendar className="w-3.5 h-3.5" />
                       <span>{new Date(session.lastActivityAt || session.createdAt).toLocaleDateString()}</span>
                     </div>
-                    <div className="flex items-center gap-1 text-[#42d369] font-medium group-hover:translate-x-1 transition-transform">
-                      <span>Resume</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        aria-label="Delete session"
+                        disabled={deletingSessionId === session.sessionId}
+                        onClick={(e) => handleDeleteSession(e, session.sessionId)}
+                        className="p-1.5 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-40"
+                      >
+                        {deletingSessionId === session.sessionId ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                      <div className="flex items-center gap-1 text-[#42d369] font-medium group-hover:translate-x-1 transition-transform">
+                        <span>Resume</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -262,8 +327,21 @@ export default function PlantScan() {
           </div>
         )}
 
-        {/* Modal: Create New Session */}
-        {isModalOpen && (
+        {/* Modal: Visual Detection (VIDEO_DETECTION=true) or Classic Form */}
+        {isModalOpen && videoDetectionEnabled && (
+          <VideoScanModal
+            isOpen={isModalOpen}
+            backendUrl={backendUrl}
+            userId={userId || 'default-user'}
+            onClose={() => setIsModalOpen(false)}
+            onSessionCreated={(newSessionId) => {
+              setIsModalOpen(false);
+              navigate(`/agent?sessionId=${newSessionId}`);
+            }}
+          />
+        )}
+
+        {isModalOpen && !videoDetectionEnabled && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
             <div className="relative w-full max-w-md bg-[#0a2319] border border-white/15 rounded-3xl p-7 shadow-2xl animate-in fade-in duration-200">
               

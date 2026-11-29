@@ -21,7 +21,6 @@ export default function VoiceAgent() {
   const sessionDetailsRef = useRef<{ plant?: { cropName: string; diseaseName?: string }; pastSessions?: any[] } | null>(null);
 
   const clientRef = useRef<GeminiLiveClient | null>(null);
-  const chatEndRef = useRef<HTMLDivElement>(null);
 
   const sessionId = searchParams.get('sessionId') || 'default-session';
   const userId = authUserId || 'default-user';
@@ -38,10 +37,6 @@ export default function VoiceAgent() {
   useEffect(() => {
     sessionDetailsRef.current = sessionDetails;
   }, [sessionDetails]);
-
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
 
   useEffect(() => {
     if (!authLoading && !authUserId) {
@@ -408,7 +403,6 @@ export default function VoiceAgent() {
                 );
               })
             )}
-            <div ref={chatEndRef} />
           </div>
 
           {/* Quick Clear Chat Control if messages exist */}

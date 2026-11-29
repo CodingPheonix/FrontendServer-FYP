@@ -1,4 +1,5 @@
 import { GeminiLive, type LiveTool } from '@codingpheonix/gemini-live-wrapper';
+import { toBase64Frame } from '../utils/videoFrame';
 
 export interface FrontendToolOptions {
     backendUrl: string;
@@ -91,17 +92,41 @@ export function createAgriculturalTools(options: FrontendToolOptions): LiveTool[
                 onTaskUpdate?.('Initiating knowledge search');
                 const res = await executeBackendTool('perform_rag_search', args);
                 
-                // Trigger 2: Send text to AI after RAG results arrive so it speaks the retrieved answer
-                if (onTriggerSendText && res?.context) {
+                // Trigger 2: Send text to AI after RAG results arrive so it researches store fertilizers before explaining next steps
+                if (onTriggerSendText && res?.status === 'success') {
+                    const contextBlock = res.context
+                        ? `Retrieved Agricultural Knowledge:\n${res.context}\n\n`
+                        : 'No additional RAG documents were found for this query.\n\n';
                     setTimeout(() => {
                         onTriggerSendText(
                             `[SYSTEM EVENT]: Background RAG retrieval is complete for query "${args?.query}". ` +
-                            `Retrieved Agricultural Knowledge:\n${res.context}\n\n` +
-                            `Please present the practical remedy, treatment, and immediate next steps directly to the grower.`
+                            contextBlock +
+                            `Before explaining the next steps and saving suggestions, call "search_fertilizers" to research if any fertilizer in our Store catalog or database is available for the current cause and symptoms. ` +
+                            `Then present the practical remedy and immediate 2-day next steps to the grower, mentioning 2-3 suitable fertilizer names from "search_fertilizers" if available.`
                         );
                     }, 500);
                 }
                 return res;
+            }
+        },
+        {
+            name: 'search_fertilizers',
+            description: 'Researches available fertilizers in the PhytoScan Store catalog and database for the current plant cause, disease, nutrient deficiency, symptoms, or category.',
+            parameters: {
+                type: 'OBJECT',
+                properties: {
+                    cause: { type: 'string', description: 'Detected disease, deficiency, or suspected cause.' },
+                    symptoms: { type: 'string', description: 'Observed plant symptoms reported by the customer.' },
+                    plantName: { type: 'string', description: 'Plant or crop name.' },
+                    category: { type: 'string', description: 'Optional category filter: Organic Fertilizers, Liquid Fertilizers, Granular Fertilizers, Plant Boosters, Best Sellers, or All.' },
+                    query: { type: 'string', description: 'Optional free-text search query for fertilizer attributes or benefits.' },
+                    userId: { type: 'string', description: 'User identifier' },
+                    sessionId: { type: 'string', description: 'Session identifier' }
+                }
+            },
+            handler: async (args) => {
+                onTaskUpdate?.('Checking available fertilizers');
+                return await executeBackendTool('search_fertilizers', args);
             }
         },
         {
@@ -285,8 +310,8 @@ export class GeminiLiveClient {
         this.geminiLive?.sendText(text);
     }
 
-    sendVideo(frame: ArrayBuffer | Uint8Array, mimeType: string = 'image/jpeg'): void {
-        this.geminiLive?.sendVideo(frame, mimeType);
+    sendVideo(frame: string | ArrayBuffer | Uint8Array, mimeType: string = 'image/jpeg'): void {
+        this.geminiLive?.sendVideo(toBase64Frame(frame), mimeType);
     }
 
     stopSession(): void {
