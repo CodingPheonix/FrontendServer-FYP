@@ -1,5 +1,4 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import Home from './pages/Home'
 import Store from './pages/Store'
 import HomePage from './pages/home_page'
 import VoiceAgent from './pages/VoiceAgent'
