@@ -1,98 +1,145 @@
+
+import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
-
+ 
+// Same look as before for the desktop links
+const desktopLink = ({ isActive }: { isActive: boolean }) =>
+  `relative py-1 text-md font-medium transition-colors duration-200 ${isActive
+    ? 'text-green-600 after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:bg-green-600'
+    : 'text-white hover:text-green-600'
+  }`
+ 
+// Links inside the phone menu
+const drawerLink = ({ isActive }: { isActive: boolean }) =>
+  `block px-6 py-3 text-lg font-medium transition-colors duration-200 ${isActive
+    ? 'text-green-600'
+    : 'text-white hover:text-green-600'
+  }`
+ 
 const Navbar = () => {
+  const [open, setOpen] = useState(false)
+ 
+  // lock page scroll while the phone menu is open, close it with the Escape key
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : ''
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+ 
+  const close = () => setOpen(false)
+ 
   return (
-    <nav className="fixed top-5 left-0 right-0 mx-auto
-        w-[97%] md:w-[83%] px-6 py-3
+    <>
+      <nav className="fixed top-0 md:top-1 left-0 right-0 mx-auto
+        w-full md:w-[60%] px-4 md:px-6 py-1
         flex justify-between items-center
-        bg-white/10 backdrop-blur-xl 
-      
-        rounded-full  shadow-xl z-50 ">
-
-
-      {/* Logo / Website Name */}
-      <NavLink
-        to="/"
-        className="flex items-center "
+        bg-[#001c12]
+        rounded-none md:rounded-full z-50">
+ 
+        {/* Left: hamburger (phone only) + logo */}
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={open}
+            className="md:hidden grid h-10 w-10 place-items-center rounded-full text-white
+                       hover:text-green-600 transition-colors duration-200"
+          >
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+ 
+          {/* Logo / Website Name */}
+          <NavLink to="/" className="flex items-center">
+            <img
+              src="/imagelogo.png"
+              alt="PhytoScan"
+              className="h-10 w-auto rounded-3xl"
+            />
+          </NavLink>
+        </div>
+ 
+        {/* Navigation Links (desktop only) */}
+        <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-8">
+          <NavLink to="/" className={desktopLink}>Home</NavLink>
+          <NavLink to="/store" className={desktopLink}>Store</NavLink>
+          <NavLink to="/agent" className={desktopLink}>PlantScan</NavLink>
+        </div>
+ 
+        {/* Right Side */}
+        <div className="flex items-center gap-6">
+          {/* Login (desktop only; on phone it is inside the menu) */}
+          <NavLink
+            to="/login"
+            className={({ isActive }) =>
+              `hidden md:block font-medium transition-colors duration-200 ${isActive
+                ? 'text-green-600'
+                : 'text-white hover:text-green-600'
+              }`
+            }
+          >
+            Login
+          </NavLink>
+ 
+          {/* Signup */}
+          <NavLink
+            to="/signup"
+            className="px-4 md:px-5 py-1 rounded-3xl bg-[#42d369] text-white font-medium hover:bg-green-700 transition-colors duration-200"
+          >
+            Signup
+          </NavLink>
+        </div>
+      </nav>
+ 
+      {/* Phone menu: dark backdrop + panel that slides in from the left */}
+      <div
+        onClick={close}
+        aria-hidden="true"
+        className={`md:hidden fixed inset-0 z-[55] bg-black/60 transition-opacity duration-300
+          ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+      />
+      <aside
+        aria-label="Menu"
+        className={`md:hidden fixed top-0 left-0 z-[60] h-screen w-64 bg-[#001c12]
+          transition-transform duration-300 ease-out
+          ${open ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <img
-          src="/imagelogo.png"
-          alt="PhytoScan"
-          className="h-12 w-auto  rounded-3xl"
-        />
-      </NavLink>
-
-      {/* Navigation Links */}
-      <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-8">
-
-        {/* Home */}
-        <NavLink
-          to="/"
-          className={({ isActive }) =>
-            `relative py-2 text-lg font-medium transition-colors duration-200 ${isActive
-              ? 'text-green-600 after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:bg-green-600'
-              : 'text-white hover:text-green-600'
-            }`
-          }
-        >
-          Home
-        </NavLink>
-
-        {/* Store */}
-        <NavLink
-          to="/store"
-          className={({ isActive }) =>
-            `relative py-2 text-lg font-medium transition-colors duration-200 ${isActive
-              ? 'text-green-600 after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:bg-green-600'
-              : 'text-white hover:text-green-600'
-            }`
-          }
-        >
-          Store
-        </NavLink>
-
-        {/* PlantScan */}
-        <NavLink
-          to="/agent"
-          className={({ isActive }) =>
-            `relative py-2 text-lg font-medium transition-colors duration-200 ${isActive
-              ? 'text-green-600 after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:bg-green-600'
-              : 'text-white hover:text-green-600'
-            }`
-          }
-        >
-          PlantScan
-        </NavLink>
-
-      </div>
-
-      {/* Right Side */}
-      <div className="flex items-center gap-6">
-
-        <NavLink
-          to="/login"
-          className={({ isActive }) =>
-            `font-medium transition-colors duration-200 ${isActive
-              ? 'text-green-600'
-              : 'text-white hover:text-green-600'
-            }`
-          }
-        >
-          Login
-        </NavLink>
-
-        {/* Signup */}
-        <NavLink
-          to="/signup"
-          className="px-5 py-2 rounded-3xl bg-[#42d369] text-white font-medium hover:bg-green-700 transition-colors duration-200"
-        >
-          Signup
-        </NavLink>
-
-      </div>
-
-    </nav >
+        <div className="flex items-center justify-between px-4 py-1">
+          <NavLink to="/" onClick={close} className="flex items-center">
+            <img src="/imagelogo.png" alt="PhytoScan" className="h-10 w-auto rounded-3xl" />
+          </NavLink>
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close menu"
+            className="grid h-10 w-10 place-items-center rounded-full text-white hover:text-green-600"
+          >
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+ 
+        <nav className="mt-4 flex flex-col">
+          <NavLink to="/" onClick={close} className={drawerLink}>Home</NavLink>
+          <NavLink to="/store" onClick={close} className={drawerLink}>Store</NavLink>
+          <NavLink to="/agent" onClick={close} className={drawerLink}>PlantScan</NavLink>
+          <NavLink to="/login" onClick={close} className={drawerLink}>Login</NavLink>
+        </nav>
+      </aside>
+    </>
   )
 }
-
+ 
 export default Navbar
+ 
