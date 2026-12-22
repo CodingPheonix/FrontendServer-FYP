@@ -178,6 +178,12 @@ const Store = () => {
                         </p>
 
                         <button
+                            type="button"
+                            onClick={() =>
+                                document
+                                    .getElementById("explore-categories")
+                                    ?.scrollIntoView({ behavior: "smooth" })
+                            }
                             className="
                                 mt-8
                                 inline-flex
@@ -197,6 +203,7 @@ const Store = () => {
                                 duration-300
                                 hover:bg-[#24533d]
                                 hover:scale-[1.03]
+                                cursor-pointer
                             "
                         >
                             Shop Fertilizers
@@ -226,7 +233,7 @@ const Store = () => {
 
                 {/* =============CATEGORIES SECTION================================================== */}
 
-                <section className="pt-20">
+                <section id="explore-categories" className="pt-20 scroll-mt-16">
 
                     {/* Section heading */}
 
