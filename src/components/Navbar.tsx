@@ -81,7 +81,7 @@ const Navbar = () => {
         <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-8">
           <NavLink to="/" className={desktopLink}>Home</NavLink>
           <NavLink to="/store" className={desktopLink}>Store</NavLink>
-          <NavLink to="/agent" className={desktopLink}>PlantScan</NavLink>
+          <NavLink to="/plantscan" className={desktopLink}>PlantScan</NavLink>
         </div>
  
         {/* Right Side */}
@@ -161,7 +161,7 @@ const Navbar = () => {
         <nav className="mt-4 flex flex-col">
           <NavLink to="/" onClick={close} className={drawerLink}>Home</NavLink>
           <NavLink to="/store" onClick={close} className={drawerLink}>Store</NavLink>
-          <NavLink to="/agent" onClick={close} className={drawerLink}>PlantScan</NavLink>
+          <NavLink to="/plantscan" onClick={close} className={drawerLink}>PlantScan</NavLink>
           {!isLoading && (
             user ? (
               <>
