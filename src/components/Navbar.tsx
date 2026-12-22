@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
  
 // Same look as before for the desktop links
 const desktopLink = ({ isActive }: { isActive: boolean }) =>
@@ -18,6 +19,14 @@ const drawerLink = ({ isActive }: { isActive: boolean }) =>
  
 const Navbar = () => {
   const [open, setOpen] = useState(false)
+  const { user, isLoading, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    setOpen(false)
+    await logout()
+    navigate('/login')
+  }
  
   // lock page scroll while the phone menu is open, close it with the Escape key
   useEffect(() => {
@@ -62,7 +71,7 @@ const Navbar = () => {
           <NavLink to="/" className="flex items-center">
             <img
               src="/imagelogo.png"
-              alt="PhytoScan"
+              alt="Flora"
               className="h-10 w-auto rounded-3xl"
             />
           </NavLink>
@@ -72,31 +81,50 @@ const Navbar = () => {
         <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-8">
           <NavLink to="/" className={desktopLink}>Home</NavLink>
           <NavLink to="/store" className={desktopLink}>Store</NavLink>
-          <NavLink to="/agent" className={desktopLink}>PlantScan</NavLink>
+          <NavLink to="/plantscan" className={desktopLink}>PlantScan</NavLink>
         </div>
  
         {/* Right Side */}
-        <div className="flex items-center gap-6">
-          {/* Login (desktop only; on phone it is inside the menu) */}
-          <NavLink
-            to="/login"
-            className={({ isActive }) =>
-              `hidden md:block font-medium transition-colors duration-200 ${isActive
-                ? 'text-green-600'
-                : 'text-white hover:text-green-600'
-              }`
-            }
-          >
-            Login
-          </NavLink>
- 
-          {/* Signup */}
-          <NavLink
-            to="/signup"
-            className="px-4 md:px-5 py-1 rounded-3xl bg-[#42d369] text-white font-medium hover:bg-green-700 transition-colors duration-200"
-          >
-            Signup
-          </NavLink>
+        <div className="flex items-center gap-4 md:gap-6">
+          {!isLoading && (
+            user ? (
+              <>
+                <span className="hidden md:block text-sm font-medium text-white/90 truncate max-w-[140px]">
+                  {user.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="px-4 md:px-5 py-1 rounded-3xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors duration-200 cursor-pointer"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                {/* Login (desktop only; on phone it is inside the menu) */}
+                <NavLink
+                  to="/login"
+                  className={({ isActive }) =>
+                    `hidden md:block font-medium transition-colors duration-200 ${isActive
+                      ? 'text-green-600'
+                      : 'text-white hover:text-green-600'
+                    }`
+                  }
+                >
+                  Login
+                </NavLink>
+
+                {/* Signup */}
+                <NavLink
+                  to="/signup"
+                  className="px-4 md:px-5 py-1 rounded-3xl bg-[#42d369] text-white font-medium hover:bg-green-700 transition-colors duration-200"
+                >
+                  Signup
+                </NavLink>
+              </>
+            )
+          )}
         </div>
       </nav>
  
@@ -115,7 +143,7 @@ const Navbar = () => {
       >
         <div className="flex items-center justify-between px-4 py-1">
           <NavLink to="/" onClick={close} className="flex items-center">
-            <img src="/imagelogo.png" alt="PhytoScan" className="h-10 w-auto rounded-3xl" />
+            <img src="/imagelogo.png" alt="Flora" className="h-10 w-auto rounded-3xl" />
           </NavLink>
           <button
             type="button"
@@ -133,8 +161,25 @@ const Navbar = () => {
         <nav className="mt-4 flex flex-col">
           <NavLink to="/" onClick={close} className={drawerLink}>Home</NavLink>
           <NavLink to="/store" onClick={close} className={drawerLink}>Store</NavLink>
-          <NavLink to="/agent" onClick={close} className={drawerLink}>PlantScan</NavLink>
-          <NavLink to="/login" onClick={close} className={drawerLink}>Login</NavLink>
+          <NavLink to="/plantscan" onClick={close} className={drawerLink}>PlantScan</NavLink>
+          {!isLoading && (
+            user ? (
+              <>
+                <span className="px-6 pt-4 pb-1 text-sm font-medium text-[#42d369] truncate">
+                  {user.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="text-left px-6 py-3 text-lg font-medium text-white hover:text-green-600 transition-colors duration-200 cursor-pointer"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <NavLink to="/login" onClick={close} className={drawerLink}>Login</NavLink>
+            )
+          )}
         </nav>
       </aside>
     </>

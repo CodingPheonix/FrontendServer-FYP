@@ -3,26 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import VideoScanModal from '../components/VideoScanModal';
+import SessionDetailsModal, { type SessionDetailData } from '../components/SessionDetailsModal';
 import { useAuth } from '../context/AuthContext';
 import { resolveVideoDetectionEnabled } from '../utils/videoFrame';
-import { Plus, Sprout, AlertCircle, Calendar, ArrowRight, Loader2, Sparkles, History, Trash2 } from 'lucide-react';
+import { Plus, Sprout, AlertCircle, Calendar, ArrowRight, Loader2, Sparkles, History, Trash2, FileText } from 'lucide-react';
 
-interface PastSessionItem {
-  date: string;
-  suggestions: string[];
-}
-
-interface UserSession {
-  sessionId: string;
-  userId: string;
-  plant: {
-    cropName: string;
-    diseaseName?: string;
-  };
-  pastSessions?: PastSessionItem[];
-  createdAt: string;
-  lastActivityAt: string;
-}
+type UserSession = SessionDetailData;
 
 export default function PlantScan() {
   const { user, userId, isLoading: authLoading } = useAuth();
@@ -31,6 +17,7 @@ export default function PlantScan() {
   const [sessions, setSessions] = useState<UserSession[]>([]);
   const [loadingSessions, setLoadingSessions] = useState(true);
   const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null);
+  const [selectedSession, setSelectedSession] = useState<UserSession | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [videoDetectionEnabled, setVideoDetectionEnabled] = useState<boolean>(() =>
     resolveVideoDetectionEnabled(import.meta.env.VIDEO_DETECTION)
@@ -237,7 +224,7 @@ export default function PlantScan() {
             </div>
             <h2 className="text-xl font-semibold text-white mb-2">No Active Sessions Yet</h2>
             <p className="text-sm text-[#a3b899] mb-6">
-              Start a new session to consult with PhytoScan AI about plant diseases, symptoms, and 2-day immediate treatment steps.
+              Start a new session to consult with Flora AI about plant diseases, symptoms, and 2-day immediate treatment steps.
             </p>
             <button
               onClick={() => {
@@ -296,12 +283,24 @@ export default function PlantScan() {
                   </div>
 
                   {/* Card Footer */}
-                  <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-[#a3b899]">
-                    <div className="flex items-center gap-1">
+                  <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-2 text-xs text-[#a3b899]">
+                    <div className="flex items-center gap-1 shrink-0">
                       <Calendar className="w-3.5 h-3.5" />
                       <span>{new Date(session.lastActivityAt || session.createdAt).toLocaleDateString()}</span>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        aria-label="View analysis"
+                        title="View analysis"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedSession(session);
+                        }}
+                        className="p-1.5 rounded-lg text-white/40 hover:text-[#55df7d] hover:bg-[#42d369]/10 transition-colors cursor-pointer"
+                      >
+                        <FileText className="w-3.5 h-3.5" />
+                      </button>
                       <button
                         type="button"
                         aria-label="Delete session"
@@ -327,12 +326,22 @@ export default function PlantScan() {
           </div>
         )}
 
+        {/* Modal: Full Session Analysis & Action Plan */}
+        <SessionDetailsModal
+          session={selectedSession}
+          onClose={() => setSelectedSession(null)}
+          onResume={(sessionId) => {
+            setSelectedSession(null);
+            handleSelectSession(sessionId);
+          }}
+        />
+
         {/* Modal: Visual Detection (VIDEO_DETECTION=true) or Classic Form */}
-        {isModalOpen && videoDetectionEnabled && (
+        {isModalOpen && videoDetectionEnabled && userId && (
           <VideoScanModal
             isOpen={isModalOpen}
             backendUrl={backendUrl}
-            userId={userId || 'default-user'}
+            userId={userId}
             onClose={() => setIsModalOpen(false)}
             onSessionCreated={(newSessionId) => {
               setIsModalOpen(false);

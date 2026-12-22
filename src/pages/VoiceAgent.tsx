@@ -22,8 +22,8 @@ export default function VoiceAgent() {
 
   const clientRef = useRef<GeminiLiveClient | null>(null);
 
-  const sessionId = searchParams.get('sessionId') || 'default-session';
-  const userId = authUserId || 'default-user';
+  const sessionId = searchParams.get('sessionId')?.trim() || '';
+  const userId = authUserId || '';
   const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000';
 
   const formatCurrentTime = () => {
@@ -39,12 +39,17 @@ export default function VoiceAgent() {
   }, [sessionDetails]);
 
   useEffect(() => {
-    if (!authLoading && !authUserId) {
-      navigate('/login');
+    if (authLoading) return;
+    if (!authUserId) {
+      navigate('/login', { replace: true });
+    } else if (!sessionId) {
+      navigate('/plantscan', { replace: true });
     }
-  }, [authLoading, authUserId, navigate]);
+  }, [authLoading, authUserId, sessionId, navigate]);
 
   useEffect(() => {
+    if (authLoading || !userId || !sessionId) return;
+
     const initSession = async () => {
       try {
         const response = await fetch(`${backendUrl}/api/sessions/init`, {
@@ -70,19 +75,19 @@ export default function VoiceAgent() {
       }
     };
 
-    if (userId && sessionId) {
-      initSession();
-    }
-  }, [userId, sessionId, backendUrl]);
+    initSession();
+  }, [authLoading, userId, sessionId, backendUrl]);
 
   useEffect(() => {
+    if (authLoading || !userId || !sessionId) return;
+
     const client = new GeminiLiveClient(backendUrl, userId, sessionId);
     clientRef.current = client;
 
     client.onStatusChange = (status) => {
       setConnectionStatus(status);
       if (status === 'Connected') {
-        addMessage('system', 'Connected to PhytoScan Live Voice Assistant.');
+        addMessage('system', 'Connected to Flora Live Voice Assistant.');
 
         // Trigger 1: Proactively send text to make AI speak first immediately upon connecting
         const details = sessionDetailsRef.current;
@@ -127,7 +132,7 @@ export default function VoiceAgent() {
 
     // When the LLM closes the consultation session, notify user & redirect back to PlantScan
     client.onSessionEnded = (farewell) => {
-      addMessage('agent', farewell || "Thank you for consulting PhytoScan. You can follow up in a 1-week interval. Take care!");
+      addMessage('agent', farewell || "Thank you for consulting Flora. You can follow up in a 1-week interval. Take care!");
       setIsRecording(false);
       setTimeout(() => {
         navigate('/plantscan');
@@ -139,7 +144,7 @@ export default function VoiceAgent() {
         clientRef.current.stopSession();
       }
     };
-  }, [backendUrl, userId, sessionId, navigate]);
+  }, [authLoading, backendUrl, userId, sessionId, navigate]);
 
   const toggleRecording = async () => {
     if (!clientRef.current) return;
@@ -219,11 +224,11 @@ export default function VoiceAgent() {
               <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${isRecording ? 'bg-red-400 opacity-75' : 'bg-emerald-400 opacity-75'}`}></span>
               <span className={`relative inline-flex rounded-full h-2 w-2 ${isRecording ? 'bg-red-500' : 'bg-emerald-500'}`}></span>
             </span>
-            {isRecording ? 'Live Voice Active' : connectionStatus === 'Connected' ? 'Assistant Ready' : 'PhytoScan AI Voice'}
+            {isRecording ? 'Live Voice Active' : connectionStatus === 'Connected' ? 'Assistant Ready' : 'Flora AI Voice'}
           </div>
 
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-white leading-tight">
-            Consult <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#42d369] via-[#8bdd22] to-[#55d979]">PhytoScan AI</span>
+            Consult <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#42d369] via-[#8bdd22] to-[#55d979]">Flora AI</span>
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-[#a3b899] font-normal leading-relaxed">
             Discuss your plant condition and symptoms to receive a 2-day immediate aid plan and fertilizer advice.
@@ -397,25 +402,13 @@ export default function VoiceAgent() {
                       <p className="whitespace-pre-wrap">{msg.text}</p>
                     </div>
                     <span className="text-[10px] text-white/30 px-1 mt-1">
-                      {isAgent ? 'PhytoScan' : 'You'} • {msg.time}
+                      {isAgent ? 'Flora' : 'You'} • {msg.time}
                     </span>
                   </div>
                 );
               })
             )}
           </div>
-
-          {/* Quick Clear Chat Control if messages exist */}
-          {messages.length > 0 && (
-            <div className="pt-2 border-t border-white/5 flex justify-end">
-              <button
-                onClick={() => setMessages([])}
-                className="text-[11px] text-[#8ba592] hover:text-[#f4f1e8] transition"
-              >
-                Clear History
-              </button>
-            </div>
-          )}
         </div>
 
       </main>

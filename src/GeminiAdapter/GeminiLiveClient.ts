@@ -229,9 +229,12 @@ export class GeminiLiveClient {
 
     constructor(
         backendUrl: string = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000',
-        userId: string = 'default-user',
-        sessionId: string = 'default-session'
+        userId: string,
+        sessionId: string
     ) {
+        if (!userId?.trim() || !sessionId?.trim()) {
+            throw new Error('userId and sessionId are required to initialize GeminiLiveClient');
+        }
         this.backendUrl = backendUrl;
         this.userId = userId;
         this.sessionId = sessionId;

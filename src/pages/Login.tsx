@@ -143,8 +143,24 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+
+  const handleGoogleSignIn = async () => {
+    setError('');
+    setGoogleLoading(true);
+    try {
+      const result = await loginWithGoogle('/plantscan');
+      if (!result.success) {
+        setError(result.error || 'Failed to sign in with Google.');
+        setGoogleLoading(false);
+      }
+    } catch (err: any) {
+      setError(err?.message || 'An unexpected error occurred.');
+      setGoogleLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -240,7 +256,7 @@ export default function Login() {
 
                       <button
                         type="submit"
-                        disabled={loading}
+                        disabled={loading || googleLoading}
                         className="w-full mt-6 py-3 px-6 bg-[#0e8a4f] hover:bg-[#0c7a46] text-white text-sm font-semibold flex items-center justify-center transition-colors disabled:opacity-50 cursor-pointer"
                       >
                         {loading ? <span>Signing in...</span> : <span>Sign In</span>}
@@ -262,24 +278,28 @@ export default function Login() {
                     <span className="flex-1 h-px md:h-auto md:w-px bg-white/30" />
                   </div>
 
-                  {/* Social icons (decorative) */}
-                  <div
-                    aria-hidden
-                    className="flex md:flex-col items-center justify-center gap-4 md:pl-5 shrink-0"
-                  >
-                    <span className="w-[22px] h-[22px] rounded-full bg-white flex items-center justify-center">
+                  {/* Social icons */}
+                  <div className="flex md:flex-col items-center justify-center gap-4 md:pl-5 shrink-0">
+                    <span aria-hidden className="w-[22px] h-[22px] rounded-full bg-white flex items-center justify-center">
                       <svg viewBox="0 0 24 24" className="w-3 h-3 fill-black">
                         <path d="M13.5 22v-8.2h2.8l.5-3.3h-3.3V8.4c0-.9.3-1.6 1.7-1.6H17V4.1c-.3 0-1.3-.1-2.4-.1-2.5 0-4.1 1.5-4.1 4.2v2.3H7.7v3.3h2.8V22h3z" />
                       </svg>
                     </span>
-                    <span className="w-[22px] h-[22px] rounded-full bg-white flex items-center justify-center">
+                    <span aria-hidden className="w-[22px] h-[22px] rounded-full bg-white flex items-center justify-center">
                       <svg viewBox="0 0 24 24" className="w-3 h-3 fill-black">
                         <path d="M22 5.9c-.7.3-1.5.5-2.4.6.9-.5 1.5-1.3 1.8-2.3-.8.5-1.7.8-2.6 1-1.6-1.7-4.3-1.7-5.9 0-.8.8-1.2 2-1 3.1-3.4-.2-6.4-1.8-8.5-4.4-1.1 1.9-.5 4.3 1.3 5.5-.7 0-1.3-.2-1.9-.5 0 2 1.4 3.7 3.4 4.1-.6.2-1.2.2-1.9.1.5 1.7 2.1 2.9 3.9 2.9A8.4 8.4 0 0 1 2 18.3 11.9 11.9 0 0 0 8.4 20c7.7 0 12-6.5 11.7-12.3.8-.6 1.5-1.3 1.9-1.8z" />
                       </svg>
                     </span>
-                    <span className="w-[22px] h-[22px] rounded-full bg-white flex items-center justify-center text-black text-[12px] font-bold leading-none">
+                    <button
+                      type="button"
+                      onClick={handleGoogleSignIn}
+                      disabled={loading || googleLoading}
+                      aria-label="Sign in with Google"
+                      title="Sign in with Google"
+                      className="w-[22px] h-[22px] rounded-full bg-white hover:bg-white/85 flex items-center justify-center text-black text-[12px] font-bold leading-none cursor-pointer disabled:opacity-50 transition-opacity"
+                    >
                       G
-                    </span>
+                    </button>
                   </div>
                 </div>
               </section>

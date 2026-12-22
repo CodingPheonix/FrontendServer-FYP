@@ -76,8 +76,11 @@ export class VisionDetectionClient {
 
   constructor(
     backendUrl: string = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000',
-    userId: string = 'default-user'
+    userId: string
   ) {
+    if (!userId?.trim()) {
+      throw new Error('userId is required to initialize VisionDetectionClient');
+    }
     this.backendUrl = backendUrl;
     this.userId = userId;
   }
