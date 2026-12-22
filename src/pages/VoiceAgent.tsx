@@ -409,18 +409,6 @@ export default function VoiceAgent() {
               })
             )}
           </div>
-
-          {/* Quick Clear Chat Control if messages exist */}
-          {messages.length > 0 && (
-            <div className="pt-2 border-t border-white/5 flex justify-end">
-              <button
-                onClick={() => setMessages([])}
-                className="text-[11px] text-[#8ba592] hover:text-[#f4f1e8] transition"
-              >
-                Clear History
-              </button>
-            </div>
-          )}
         </div>
 
       </main>
