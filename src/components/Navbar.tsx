@@ -62,7 +62,7 @@ const Navbar = () => {
           <NavLink to="/" className="flex items-center">
             <img
               src="/imagelogo.png"
-              alt="PhytoScan"
+              alt="Flora"
               className="h-10 w-auto rounded-3xl"
             />
           </NavLink>
@@ -115,7 +115,7 @@ const Navbar = () => {
       >
         <div className="flex items-center justify-between px-4 py-1">
           <NavLink to="/" onClick={close} className="flex items-center">
-            <img src="/imagelogo.png" alt="PhytoScan" className="h-10 w-auto rounded-3xl" />
+            <img src="/imagelogo.png" alt="Flora" className="h-10 w-auto rounded-3xl" />
           </NavLink>
           <button
             type="button"

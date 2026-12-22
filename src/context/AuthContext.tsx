@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { authClient } from '../utils/auth-client';
+import { authClient, requestGoogleSignIn } from '../utils/auth-client';
 
 export interface User {
   id: string;
@@ -12,6 +12,7 @@ interface AuthContextType {
   userId: string | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  loginWithGoogle: (callbackPath?: string) => Promise<{ success: boolean; error?: string }>;
   register: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
@@ -27,12 +28,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const sessionResult = await authClient.getSession();
       if (sessionResult && sessionResult.data?.user) {
-        const u = sessionResult.data.user;
-        setUser({
-          id: u.id,
-          name: u.name,
-          email: u.email
-        });
+        const u = {
+          id: sessionResult.data.user.id,
+          name: sessionResult.data.user.name,
+          email: sessionResult.data.user.email
+        };
+        setUser(u);
+        localStorage.setItem('phytoscan_user', JSON.stringify(u));
       } else {
         // Fallback: check localStorage for cached user
         const cached = localStorage.getItem('phytoscan_user');
@@ -122,6 +124,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const loginWithGoogle = async (callbackPath: string = '/plantscan') => {
+    return await requestGoogleSignIn(callbackPath);
+  };
+
   const logout = async () => {
     try {
       await authClient.signOut();
@@ -140,6 +146,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         userId: user?.id || null,
         isLoading,
         login,
+        loginWithGoogle,
         register,
         logout,
         refreshSession: fetchSession

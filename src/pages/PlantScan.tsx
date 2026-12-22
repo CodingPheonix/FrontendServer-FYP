@@ -237,7 +237,7 @@ export default function PlantScan() {
             </div>
             <h2 className="text-xl font-semibold text-white mb-2">No Active Sessions Yet</h2>
             <p className="text-sm text-[#a3b899] mb-6">
-              Start a new session to consult with PhytoScan AI about plant diseases, symptoms, and 2-day immediate treatment steps.
+              Start a new session to consult with Flora AI about plant diseases, symptoms, and 2-day immediate treatment steps.
             </p>
             <button
               onClick={() => {
