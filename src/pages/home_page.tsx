@@ -4,6 +4,9 @@ import { useNavigate } from 'react-router-dom'
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 
+import plantScanImg from '../assets/plantScanImg.png'
+import floraImg from '../assets/flora.png'
+
 
 /* ------------------------------------------------------------------ */
 /*  Scroll animation config: clip1 (97) -> clip2 (97) -> clip3 (97)    */
@@ -274,13 +277,23 @@ function BuyFertilizer() {
 interface InfoColumnProps {
     title: string[]
     desc: string
+    image: string
+    alt: string
     boxFirst?: boolean
 }
 
-function InfoColumn({ title, desc, boxFirst = false }: InfoColumnProps) {
+function InfoColumn({ title, desc, image, alt, boxFirst = false }: InfoColumnProps) {
     const box = (
-        <div className="w-full aspect-square rounded-3xl border border-white/40 bg-white/5" />
+        <div className="w-full aspect-square overflow-hidden rounded-3xl border border-white/40 bg-white/5">
+            <img
+                src={image}
+                alt={alt}
+                loading="lazy"
+                className="block w-full h-full object-cover"
+            />
+        </div>
     )
+
     const text = (
         <div>
             <h2
@@ -300,6 +313,7 @@ function InfoColumn({ title, desc, boxFirst = false }: InfoColumnProps) {
             <p className="mt-5 max-w-md text-sm sm:text-base leading-relaxed text-white">{desc}</p>
         </div>
     )
+
     return (
         <div className="w-full md:w-[32%] flex flex-col gap-8">
             {boxFirst ? <>{box}{text}</> : <>{text}{box}</>}
@@ -313,17 +327,83 @@ function HealthTracker() {
             <div className="w-full px-5 sm:px-8 lg:px-12 py-16">
                 <div className="flex flex-col md:flex-row md:justify-between gap-16">
                     <InfoColumn
+                        image={plantScanImg}
+                        alt="PlantScan Hub app showing saved plant diagnosis sessions"
                         title={['PLANT', 'HEALTH TRACKER']}
                         desc="Keep an eye on every plant in one place. Track growth, past scans and treatments, and see how your plants recover over time."
                     />
                     <InfoColumn
                         boxFirst
+                        image={floraImg}
+                        alt="Flora AI voice assistant listening during a plant consultation"
                         title={['VOICE', 'ASSISTANT']}
                         desc="Just speak to ask about a disease, a treatment or a fertilizer. Get clear answers hands-free, right when you are in the field."
                     />
                 </div>
             </div>
         </section>
+    )
+}
+
+/* ================================================================== */
+/*  FLOATING BUTTON: "+" turns into "Take a Photo" on hover            */
+/* ================================================================== */
+/* curved "flare" joining the button to the screen edge */
+function Flare({ className }: { className: string }) {
+    return (
+        <svg viewBox="0 0 24 24" aria-hidden="true"
+            className={`pointer-events-none absolute right-0 h-4 w-4 sm:h-6 sm:w-6 ${className}`}>
+            <path d="M0 23.5 C14 23.5 23.5 14 23.5 0 H24 V24 H0 Z"
+                className="fill-[#42d369] transition-colors duration-300 group-hover:fill-white" />
+            <path d="M0 23.5 C14 23.5 23.5 14 23.5 0" fill="none" className="stroke-white" strokeWidth="1" />
+        </svg>
+    )
+}
+
+function FloatingPhotoButton() {
+    const navigate = useNavigate()
+    return (
+        <button
+            type="button"
+            onClick={() => navigate('/agent')}
+            aria-label="Take a photo"
+            className="group fixed bottom-6 right-0 sm:bottom-12 z-50 flex h-11 sm:h-14 items-center
+                       rounded-l-full border border-r-0 border-white bg-[#42d369] text-black shadow-lg
+                       transition-colors duration-300 hover:bg-white"
+        >
+            <Flare className="bottom-full" />
+            <Flare className="top-full -scale-y-100" />
+
+            {/* circled plus: visible normally, shrinks away on hover */}
+            <span
+                className="flex h-full w-20 sm:w-32 items-center overflow-hidden pl-1.5 transition-all duration-300
+                           group-hover:w-0 group-hover:pl-0 group-hover:opacity-0
+                           group-focus-visible:w-0 group-focus-visible:pl-0 group-focus-visible:opacity-0"
+            >
+               
+                    <svg viewBox="0 0 24 24" className="mx-2 h-5 w-5 sm:h-9 sm:w-9" fill="currentColor" aria-hidden="true">
+                        {/* camera body with lens ring */}
+                        <path fillRule="evenodd"
+                            d="M8.500 4H14v2h1.500v3.500H20a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.500Z
+           M7 13.500a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0-9 0Z" />
+                        {/* lens centre */}
+                        <circle cx="11.5" cy="13.5" r="2.5" />
+                        {/* plus at top right */}
+                        <path d="M19.5 1.5v7M16 5h7" fill="none" stroke="currentColor" strokeWidth="2" />
+                    </svg>
+               
+            </span>
+
+            {/* text: hidden normally, expands on hover */}
+            <span
+                className="max-w-0 overflow-hidden whitespace-nowrap text-xs sm:text-sm font-semibold uppercase
+                           tracking-widest opacity-0 transition-all duration-300
+                           group-hover:max-w-[14rem] group-hover:px-4 sm:group-hover:px-6 group-hover:opacity-100
+                           group-focus-visible:max-w-[14rem] group-focus-visible:px-4 group-focus-visible:opacity-100"
+            >
+                Take a Photo
+            </span>
+        </button>
     )
 }
 
@@ -464,7 +544,7 @@ export default function HomePage() {
             <div className="relative z-10 bg-black">
                 <Footer />
             </div>
-
+            <FloatingPhotoButton />
         </main>
     )
 }
