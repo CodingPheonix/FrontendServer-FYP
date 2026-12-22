@@ -22,8 +22,8 @@ export default function VoiceAgent() {
 
   const clientRef = useRef<GeminiLiveClient | null>(null);
 
-  const sessionId = searchParams.get('sessionId') || 'default-session';
-  const userId = authUserId || 'default-user';
+  const sessionId = searchParams.get('sessionId')?.trim() || '';
+  const userId = authUserId || '';
   const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000';
 
   const formatCurrentTime = () => {
@@ -39,12 +39,17 @@ export default function VoiceAgent() {
   }, [sessionDetails]);
 
   useEffect(() => {
-    if (!authLoading && !authUserId) {
-      navigate('/login');
+    if (authLoading) return;
+    if (!authUserId) {
+      navigate('/login', { replace: true });
+    } else if (!sessionId) {
+      navigate('/plantscan', { replace: true });
     }
-  }, [authLoading, authUserId, navigate]);
+  }, [authLoading, authUserId, sessionId, navigate]);
 
   useEffect(() => {
+    if (authLoading || !userId || !sessionId) return;
+
     const initSession = async () => {
       try {
         const response = await fetch(`${backendUrl}/api/sessions/init`, {
@@ -70,12 +75,12 @@ export default function VoiceAgent() {
       }
     };
 
-    if (userId && sessionId) {
-      initSession();
-    }
-  }, [userId, sessionId, backendUrl]);
+    initSession();
+  }, [authLoading, userId, sessionId, backendUrl]);
 
   useEffect(() => {
+    if (authLoading || !userId || !sessionId) return;
+
     const client = new GeminiLiveClient(backendUrl, userId, sessionId);
     clientRef.current = client;
 
@@ -139,7 +144,7 @@ export default function VoiceAgent() {
         clientRef.current.stopSession();
       }
     };
-  }, [backendUrl, userId, sessionId, navigate]);
+  }, [authLoading, backendUrl, userId, sessionId, navigate]);
 
   const toggleRecording = async () => {
     if (!clientRef.current) return;

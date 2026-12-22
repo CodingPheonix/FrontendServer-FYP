@@ -20,9 +20,9 @@ export interface GeminiLiveCallbacks {
  */
 export async function startGeminiLiveSession(
     callbacks: GeminiLiveCallbacks = {},
-    backendUrl?: string,
-    userId: string = 'default-user',
-    sessionId: string = 'default-session'
+    backendUrl: string | undefined,
+    userId: string,
+    sessionId: string
 ) {
     if (liveClientInstance) {
         liveClientInstance.stopSession();

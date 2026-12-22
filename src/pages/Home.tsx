@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 
@@ -59,6 +60,7 @@ type Feature = {
   text: string;
   chips: string[];
   button?: string;
+  buttonTo?: string;
   icon: ReactNode;
 };
 
@@ -70,6 +72,7 @@ const FEATURES: Feature[] = [
     text: "Upload a photo of a leaf or plant and our AI identifies the disease in seconds, so you can act before it spreads.",
     chips: ["Photo upload", "AI diagnosis", "Instant results"],
     button: "Scan Your Plant",
+    buttonTo: "/plantscan",
     icon: (
       <Icon>
         <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
@@ -109,6 +112,7 @@ const FEATURES: Feature[] = [
     text: "Buy fertilizers and care products matched to your plant's diagnosis, all in one place and delivered to your door.",
     chips: ["Fertilizers", "Plant care", "Home delivery"],
     button: "Go to Store",
+    buttonTo: "/store",
     icon: (
       <Icon>
         <path d="M6 7h12l1 13H5z" />
@@ -304,13 +308,13 @@ export default function Home() {
               {/* empty middle on phones so the background stays clear */}
               <div className="min-h-[36svh] flex-1 md:hidden" aria-hidden="true" />
 
-              <a
-                href="#"
+              <Link
+                to="/plantscan"
                 className="mb-5 inline-flex w-fit items-center gap-2 rounded-full bg-[#42d369] px-6 py-3 text-sm font-semibold text-black transition hover:bg-lime-200 md:mb-0 md:mt-7"
               >
                 Scan Your Plant
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z" /></svg>
-              </a>
+              </Link>
             </div>
 
             <div className="w-full space-y-3 md:w-[420px]">
@@ -361,12 +365,12 @@ export default function Home() {
                   ))}
                 </div>
                 {f.button && (
-                  <a
-                    href="#"
+                  <Link
+                    to={f.buttonTo || "/plantscan"}
                     className="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-[#42d369] px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-lime-200"
                   >
                     {f.button} <Arrow />
-                  </a>
+                  </Link>
                 )}
               </article>
             ))}

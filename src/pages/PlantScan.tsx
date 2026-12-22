@@ -328,11 +328,11 @@ export default function PlantScan() {
         )}
 
         {/* Modal: Visual Detection (VIDEO_DETECTION=true) or Classic Form */}
-        {isModalOpen && videoDetectionEnabled && (
+        {isModalOpen && videoDetectionEnabled && userId && (
           <VideoScanModal
             isOpen={isModalOpen}
             backendUrl={backendUrl}
-            userId={userId || 'default-user'}
+            userId={userId}
             onClose={() => setIsModalOpen(false)}
             onSessionCreated={(newSessionId) => {
               setIsModalOpen(false);
